@@ -135,7 +135,8 @@ export const SignInUpWithCredentials = ({
     isDefined(captcha?.provider) &&
     isRequestingCaptchaToken;
 
-  const isSignUpConsentMissing = !termsAccepted;
+  const isSignUpConsentMissing =
+    signInUpMode === SignInUpMode.SignUp && !termsAccepted;
 
   const isEmailStepSubmitButtonDisabledCondition =
     signInUpStep === SignInUpStep.Email &&
