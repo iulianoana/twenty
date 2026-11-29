@@ -8,7 +8,7 @@ on:
         required: true
       action:
         type: choice
-        options: [reset-db, rotate-auth-secret]
+        options: [reset-db, rotate-auth-secret, stop-app, start-app]
         required: true
       request_id:
         type: string

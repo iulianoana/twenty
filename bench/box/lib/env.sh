@@ -322,6 +322,35 @@ action_rotate_auth_secret() {
   record_event rotate-auth-secret "$name" "$(cat "$(env_dir "$name")/built.sha")"
 }
 
+# Stops Twenty's server and worker and keeps everything else: Caddy still routes the host, so every
+# page answers 502 until start-app (or the next deploy) brings it back. The database is kept.
+action_stop_app() {
+  local name=$1 host
+  lock_exclusive "env-$name"
+  env_exists "$name" || die "no preview '$name'"
+  services stop "$name"
+  host=$(env_host "$name")
+  local code i
+  for ((i = 0; i < 30; i++)); do
+    code=$(curl -sS --max-time 10 --resolve "$host:443:127.0.0.1" -o /dev/null -w '%{http_code}' "https://$host/healthz" 2>/dev/null || true)
+    [[ $code == 502 ]] && break
+    sleep 2
+  done
+  [[ $code == 502 ]] || die "$name answered $code after stop-app, not 502"
+  record_event stop-app "$name" "$(cat "$(env_dir "$name")/built.sha")"
+}
+
+action_start_app() {
+  local name=$1 start
+  start=$(now_s)
+  lock_exclusive "env-$name"
+  env_exists "$name" || die "no preview '$name'"
+  services restart "$name"
+  wait_ready "$name" 300 || die "$name did not become ready after start-app"
+  timing total $(($(now_s) - start))
+  record_event start-app "$name" "$(cat "$(env_dir "$name")/built.sha")"
+}
+
 teardown_env() {
   local name=$1
   [[ $name != main ]] || die "refusing to tear down main"

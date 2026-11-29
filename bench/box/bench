@@ -20,7 +20,7 @@ usage() {
   cat <<'EOF'
 bench provision [--ip IP] [--main-sha SHA] [--reseed]
 bench deploy <env> <branch> <sha>
-bench action <env> reset-db|rotate-auth-secret
+bench action <env> reset-db|rotate-auth-secret|stop-app|start-app
 bench teardown <env>
 bench status
 bench logs <env> [lines]
@@ -104,6 +104,8 @@ main() {
       case $2 in
         reset-db) action_reset_db "$1" ;;
         rotate-auth-secret) action_rotate_auth_secret "$1" ;;
+        stop-app) action_stop_app "$1" ;;
+        start-app) action_start_app "$1" ;;
         *) die "unknown action $2" ;;
       esac
       ;;

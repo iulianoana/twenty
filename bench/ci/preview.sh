@@ -8,13 +8,22 @@ source "$REPO_ROOT/bench/ci/lib.sh"
 
 fleet_slug() {
   local branch=$1 slug
-  [[ $branch == baseline/* || $branch == phase-1/* || $branch == phase-2/* || $branch == phase-3/* ]] || die "not a fleet branch: $branch"
+  [[ $branch == baseline/* || $branch == phase-1/* || $branch == phase-2/* || $branch == phase-3/* || $branch == phase-4/* ]] || die "not a fleet branch: $branch"
   slug=$(slug_for_branch "$branch")
   [[ $slug =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die "branch '$branch' does not give a valid DNS label"
   echo "$slug"
 }
 
 summary() { [[ -z ${GITHUB_STEP_SUMMARY:-} ]] || echo "$*" >>"$GITHUB_STEP_SUMMARY"; }
+
+# stop-app leaves Caddy up with no server behind it: every page must answer 502 from the runner.
+public_502() {
+  local url=$1 deadline=$((SECONDS + 60)) code
+  until code=$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "$url/healthz" || true) && [[ $code == 502 ]]; do
+    ((SECONDS < deadline)) || die "$url/healthz answered $code from the runner, not 502"
+    sleep 3
+  done
+}
 
 public_health() {
   local url=$1 deadline=$((SECONDS + 120))
@@ -58,12 +67,12 @@ cmd_deploy() {
 cmd_action() {
   local branch=$1 action=$2 slug url out
   slug=$(fleet_slug "$branch")
-  case $action in reset-db | rotate-auth-secret) ;; *) die "unknown action $action" ;; esac
+  case $action in reset-db | rotate-auth-secret | stop-app | start-app) ;; *) die "unknown action $action" ;; esac
   connect_bench "$REPO_ROOT"
   url="https://$slug.$(dashed_ip "$BENCH_IP").sslip.io"
   out=$(mktemp)
   remote_bench action "$slug" "$action" | tee "$out"
-  public_health "$url"
+  if [[ $action == stop-app ]]; then public_502 "$url"; else public_health "$url"; fi
   summary "### $action on $slug done"
   report_result "$out"
 }
