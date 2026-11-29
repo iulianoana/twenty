@@ -7,9 +7,9 @@ The fork's `main` is upstream `twenty/v2.55.0` (`b46d9e25`) plus this directory 
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `bench-preview.yml` | push to `baseline/**`, `phase-1/**`; dispatch `pr_branch` | Creates a GitHub deployment (`environment=preview-<slug>`, `ref=<sha>`), posts `in_progress`, deploys on the box, posts `success` with `environment_url=https://<slug>.<ip-dashed>.sslip.io` once `/healthz`, `/client-config` and `/` answer, else `failure` with `log_url`. |
+| `bench-preview.yml` | push to `baseline/**`, `phase-1/**`, `phase-2/**`, `phase-3/**`; dispatch `pr_branch` (a push only deploys when the pushed commit's own copy of this workflow lists its branch, so the runner dispatches the deploy for `phase-2/` and `phase-3/` branches cut from an older base) | Creates a GitHub deployment (`environment=preview-<slug>`, `ref=<sha>`), posts `in_progress`, deploys on the box, posts `success` with `environment_url=https://<slug>.<ip-dashed>.sslip.io` once `/healthz`, `/client-config` and `/` answer, else `failure` with `log_url`. |
 | `bench-preview-action.yml` | dispatch `pr_branch`, `action`, `request_id` | `reset-db` or `rotate-auth-secret` on an existing preview. Never posts a deployment status. |
-| `bench-preview-teardown.yml` | PR closed (head `baseline/*`/`phase-1/*`); dispatch `pr_branch` | Deletes the preview (services, database, worktree), posts `inactive` on the newest deployment. Idempotent. Never deletes the branch. |
+| `bench-preview-teardown.yml` | PR closed (head `baseline/*`, `phase-1/*`, `phase-2/*` or `phase-3/*`); dispatch `pr_branch` | Deletes the preview (services, database, worktree), posts `inactive` on the newest deployment. Idempotent. Never deletes the branch. |
 | `bench-provision.yml` | dispatch | Finds or creates the one server labelled `outqube-bench=true,role=twenty`, then runs `bench provision`. `list` and `destroy` (dry run unless `confirm_destroy` is the server name). |
 | `bench-ops.yml` | dispatch | Status, logs and sign-in/record probes on the box. |
 
