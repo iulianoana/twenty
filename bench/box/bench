@@ -21,12 +21,14 @@ usage() {
 bench provision [--ip IP] [--main-sha SHA] [--reseed]
 bench deploy <env> <branch> <sha>
 bench action <env> reset-db|rotate-auth-secret|stop-app|start-app
+bench action <env> flake-once [createX,createY]
 bench teardown <env>
 bench status
 bench logs <env> [lines]
 bench probe-login <env>
 bench probe-create <env> <marker>
 bench probe-find <env> <marker>
+bench flake-status <env>
 EOF
 }
 
@@ -98,7 +100,7 @@ main() {
       deploy_env "$1" "$2" "$3"
       ;;
     action)
-      [[ $# == 2 ]] || { usage; exit 2; }
+      [[ $# == 2 || ($# == 3 && $2 == flake-once) ]] || { usage; exit 2; }
       load_config
       [[ $1 != main ]] || die "runner actions are for previews only"
       case $2 in
@@ -106,6 +108,7 @@ main() {
         rotate-auth-secret) action_rotate_auth_secret "$1" ;;
         stop-app) action_stop_app "$1" ;;
         start-app) action_start_app "$1" ;;
+        flake-once) action_flake_once "$1" "${3:-}" ;;
         *) die "unknown action $2" ;;
       esac
       ;;
@@ -122,6 +125,7 @@ main() {
     probe-login) load_config; probe_login "$1" ;;
     probe-create) load_config; probe_create_company "$1" "$2" ;;
     probe-find) load_config; probe_find_company "$1" "$2" ;;
+    flake-status) load_config; flake_status "$1" ;;
     *) usage; exit 2 ;;
   esac
 }

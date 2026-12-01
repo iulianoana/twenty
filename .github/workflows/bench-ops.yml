@@ -5,7 +5,7 @@ on:
     inputs:
       command:
         type: choice
-        options: [status, logs, probe-login, probe-create, probe-find, deploy-main]
+        options: [status, logs, probe-login, probe-create, probe-find, deploy-main, flake-status]
         default: status
       arg1:
         description: Environment name (main or a preview slug)

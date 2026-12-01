@@ -1,0 +1,14 @@
+[Unit]
+Description=Twenty bench flake shim (POST /graphql of previews armed by flake-once)
+After=network.target
+
+[Service]
+User=twenty
+Environment=FLAKE_SHIM_PORT=3091
+Environment=FLAKE_ENVS_DIR=/opt/twenty-bench/envs
+ExecStart=/opt/twenty-bench/node/bin/node /opt/twenty-bench/infra/box/flake-shim.mjs
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

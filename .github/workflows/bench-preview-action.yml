@@ -8,11 +8,18 @@ on:
         required: true
       action:
         type: choice
-        options: [reset-db, rotate-auth-secret, stop-app, start-app]
+        options: [reset-db, rotate-auth-secret, stop-app, start-app, flake-once]
         required: true
       request_id:
         type: string
         required: true
+      flake_target:
+        description: >-
+          flake-once only: the GraphQL create mutations that may fail, comma-separated root field
+          names (e.g. createOpportunity,createOpportunities). Empty = the next record create of any object.
+        type: string
+        required: false
+        default: ""
 
 run-name: "bench-preview-action ${{ inputs.request_id }}"
 
@@ -39,4 +46,5 @@ jobs:
           BENCH_SSH_PRIVATE_KEY: ${{ secrets.BENCH_SSH_PRIVATE_KEY }}
           PR_BRANCH: ${{ inputs.pr_branch }}
           BENCH_ACTION: ${{ inputs.action }}
-        run: bash bench/ci/preview.sh action "$PR_BRANCH" "$BENCH_ACTION"
+          FLAKE_TARGET: ${{ inputs.flake_target }}
+        run: bash bench/ci/preview.sh action "$PR_BRANCH" "$BENCH_ACTION" "$FLAKE_TARGET"

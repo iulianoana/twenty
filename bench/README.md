@@ -7,11 +7,11 @@ The fork's `main` is upstream `twenty/v2.55.0` (`b46d9e25`) plus this directory 
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| `bench-preview.yml` | push to `baseline/**`, `phase-1/**`, `phase-2/**`, `phase-3/**`, `phase-4/**`; dispatch `pr_branch` (a push only deploys when the pushed commit's own copy of this workflow lists its branch, so the runner dispatches the deploy for `phase-2/` to `phase-4/` branches cut from an older base, and a push it doesn't dispatch, such as a preview-down push, deploys nothing) | Creates a GitHub deployment (`environment=preview-<slug>`, `ref=<sha>`), posts `in_progress`, deploys on the box, posts `success` with `environment_url=https://<slug>.<ip-dashed>.sslip.io` once `/healthz`, `/client-config` and `/` answer, else `failure` with `log_url`. |
-| `bench-preview-action.yml` | dispatch `pr_branch`, `action`, `request_id` | `reset-db`, `rotate-auth-secret`, `stop-app` or `start-app` on an existing preview. Never posts a deployment status. |
-| `bench-preview-teardown.yml` | PR closed (head `baseline/*`, `phase-1/*`, `phase-2/*`, `phase-3/*` or `phase-4/*`); dispatch `pr_branch` | Deletes the preview (services, database, worktree), posts `inactive` on the newest deployment. Idempotent. Never deletes the branch. |
+| `bench-preview.yml` | push to `baseline/**`, `phase-1/**`, `phase-2/**`, `phase-3/**`, `phase-4/**`, `phase-5/**`; dispatch `pr_branch` (a push only deploys when the pushed commit's own copy of this workflow lists its branch, so the runner dispatches the deploy for `phase-2/` to `phase-5/` branches cut from an older base, and a push it doesn't dispatch, such as a preview-down push, deploys nothing) | Creates a GitHub deployment (`environment=preview-<slug>`, `ref=<sha>`), posts `in_progress`, deploys on the box, posts `success` with `environment_url=https://<slug>.<ip-dashed>.sslip.io` once `/healthz`, `/client-config` and `/` answer, else `failure` with `log_url`. |
+| `bench-preview-action.yml` | dispatch `pr_branch`, `action`, `request_id`, and for `flake-once` an optional `flake_target` | `reset-db`, `rotate-auth-secret`, `stop-app`, `start-app` or `flake-once` on an existing preview. Never posts a deployment status. |
+| `bench-preview-teardown.yml` | PR closed (head `baseline/*`, `phase-1/*`, `phase-2/*`, `phase-3/*`, `phase-4/*` or `phase-5/*`); dispatch `pr_branch` | Deletes the preview (services, database, worktree), posts `inactive` on the newest deployment. Idempotent. Never deletes the branch. |
 | `bench-provision.yml` | dispatch | Finds or creates the one server labelled `outqube-bench=true,role=twenty`, then runs `bench provision`. `list` and `destroy` (dry run unless `confirm_destroy` is the server name). |
-| `bench-ops.yml` | dispatch | Status, logs and sign-in/record probes on the box. |
+| `bench-ops.yml` | dispatch | Status, logs, sign-in/record probes and a preview's `flake-status` on the box. |
 
 `<slug>` is the branch with `/` replaced by `-`. Secrets used: `HCLOUD_TOKEN`, `BENCH_SSH_PRIVATE_KEY`.
 Every job runs on a GitHub-hosted runner and SSHes into the box; scripts are always taken from `main`.
@@ -46,6 +46,22 @@ every clone by `clone-tweaks.sql`).
 - `stop-app` (phase 4's preview-down scenario): stop the preview's server and worker, keep its database,
   Redis and Caddy route, so every page answers 502; the action checks it does, on the box and from the
   runner. `start-app`: start them again and wait until the preview is ready.
+- `flake-once` (phase 5's flake scenario): the preview's next record create answers 500, like a transient
+  server error, and never reaches Twenty. Twenty's Apollo client sends a request that failed this way once
+  more by itself (RetryLink: attempts max 2, the retry after up to about 6 s), so the shim fails that retry
+  too (`FLAKE_FAILURES`=2 matching creates within `FLAKE_WINDOW_S`=15 s of the first, `box/lib/common.sh`):
+  one user action fails once. Every request before and after passes unchanged. `flake_target` narrows it to
+  named create mutations (`createOpportunity,createOpportunities`); empty means any `create<Object>`
+  mutation on `/graphql`. The first time, the action routes the preview's `POST /graphql` through
+  `box/flake-shim.mjs` (systemd `twenty-flake-shim`, installed and restarted by the action when its code
+  changed), which passes everything through unless the preview is armed. It then checks on the box,
+  through Caddy: it arms a company create, sends one with no token and an unknown field (so nothing could
+  be written if it got through), and expects the shim's 500 and its log line. Only then does it arm the
+  real one and confirm the shim shows it. It prints `BENCH_FLAKE armed id=<id> ... previous=<what>`, where
+  `previous` is what became of the last arm: `fired:<id>:<mutation>:<requests failed>`, `unfired:<id>` (no
+  matching create came; this arm replaces it) or `none`. `bench-ops` `flake-status <slug>` reads the same
+  state without changing it. The state lives in the preview's folder (`flake-once.*`), so a teardown clears
+  it; `reset-db` and deploys keep it. Tests: `node --test bench/box/flake-shim.test.mjs`.
 - `rotate-auth-secret`: new `APP_SECRET` (the bench-wide `ENCRYPTION_KEY` is kept), revoke every
   `core."userSession"` and refresh token, retire the signing keys, flush Redis, restart. The action signs in
   before and after, and fails unless the earlier refresh token is rejected and a new one renews.

@@ -24,6 +24,13 @@ TEMPLATE_ENV=template
 TEMPLATE_SLOT=99
 SIGNUP_SHIM_PORT=3090
 SIGNUP_SHIM_ENV="$BENCH_ROOT/signup-shim.env"
+# Must match Environment=FLAKE_SHIM_PORT in systemd/twenty-flake-shim.service.
+FLAKE_SHIM_PORT=3091
+# flake-once fails this many matching creates within this many seconds of the first. Twenty's Apollo
+# client sends a request that answered 500 once more by itself (RetryLink: attempts max 2, the retry
+# after up to about 6 s), so 2 make one user action fail once.
+FLAKE_FAILURES=2
+FLAKE_WINDOW_S=15
 
 # Packages the bench builds, in dependency order (see bench/README.md).
 BUILD_ORDER=(

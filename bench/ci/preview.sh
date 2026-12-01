@@ -8,7 +8,7 @@ source "$REPO_ROOT/bench/ci/lib.sh"
 
 fleet_slug() {
   local branch=$1 slug
-  [[ $branch == baseline/* || $branch == phase-1/* || $branch == phase-2/* || $branch == phase-3/* || $branch == phase-4/* ]] || die "not a fleet branch: $branch"
+  [[ $branch == baseline/* || $branch == phase-1/* || $branch == phase-2/* || $branch == phase-3/* || $branch == phase-4/* || $branch == phase-5/* ]] || die "not a fleet branch: $branch"
   slug=$(slug_for_branch "$branch")
   [[ $slug =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die "branch '$branch' does not give a valid DNS label"
   echo "$slug"
@@ -39,7 +39,7 @@ report_result() {
   [[ -z $line ]] || summary "\`\`\`json
 $line
 \`\`\`"
-  grep -E '^BENCH_(LOGOUT_PROOF|PROBE)' "$output" | while IFS= read -r line; do summary "- $line"; done || true
+  grep -E '^BENCH_(LOGOUT_PROOF|PROBE|FLAKE)' "$output" | while IFS= read -r line; do summary "- $line"; done || true
 }
 
 cmd_deploy() {
@@ -65,13 +65,23 @@ cmd_deploy() {
 }
 
 cmd_action() {
-  local branch=$1 action=$2 slug url out
+  local branch=$1 action=$2 target=${3:-} slug url out
   slug=$(fleet_slug "$branch")
-  case $action in reset-db | rotate-auth-secret | stop-app | start-app) ;; *) die "unknown action $action" ;; esac
+  case $action in reset-db | rotate-auth-secret | stop-app | start-app | flake-once) ;; *) die "unknown action $action" ;; esac
+  if [[ $action == flake-once ]]; then
+    [[ -z $target || $target =~ ^create[A-Za-z0-9]{1,80}(,create[A-Za-z0-9]{1,80}){0,7}$ ]] ||
+      die "flake_target must be create mutation names, comma-separated: $target"
+  else
+    [[ -z $target ]] || die "flake_target is for flake-once only"
+  fi
   connect_bench "$REPO_ROOT"
   url="https://$slug.$(dashed_ip "$BENCH_IP").sslip.io"
   out=$(mktemp)
-  remote_bench action "$slug" "$action" | tee "$out"
+  if [[ $action == flake-once ]]; then
+    remote_bench action "$slug" "$action" "$target" | tee "$out"
+  else
+    remote_bench action "$slug" "$action" | tee "$out"
+  fi
   if [[ $action == stop-app ]]; then public_502 "$url"; else public_health "$url"; fi
   summary "### $action on $slug done"
   report_result "$out"
@@ -103,6 +113,7 @@ cmd_ops() {
     probe-create) remote_bench probe-create "$arg1" "$arg2" | tee "$out" ;;
     probe-find) remote_bench probe-find "$arg1" "$arg2" | tee "$out" ;;
     deploy-main) remote_bench deploy main main "$GITHUB_SHA" | tee "$out" ;;
+    flake-status) remote_bench flake-status "$arg1" | tee "$out" ;;
     *) die "unknown ops command $command" ;;
   esac
   grep -E '^BENCH_' "$out" | while IFS= read -r line; do summary "- \`$line\`"; done || true
