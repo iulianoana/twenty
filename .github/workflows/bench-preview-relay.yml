@@ -1,0 +1,25 @@
+name: bench-preview-relay
+
+# Fleet branches are cut from the fleet's base commit, whose own bench-preview.yml may predate a
+# branch prefix (phase-2/** was added on main later), so a push to such a branch starts nothing.
+# This runs from main's copy (pull_request_target) on every PR update and dispatches main's
+# bench-preview for the PR branch. It never checks out or runs PR code.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  relay:
+    if: startsWith(github.head_ref, 'phase-2/') && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the preview deploy from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          REPO: ${{ github.repository }}
+        run: gh workflow run bench-preview.yml -R "$REPO" --ref main -f pr_branch="$BRANCH"
