@@ -32,7 +32,7 @@ jobs:
       (github.event.pull_request.head.repo.full_name == github.repository &&
       (startsWith(github.head_ref, 'baseline/') || startsWith(github.head_ref, 'phase-1/') ||
        startsWith(github.head_ref, 'phase-2/') || startsWith(github.head_ref, 'phase-3/') ||
-       startsWith(github.head_ref, 'phase-4/') || startsWith(github.head_ref, 'phase-5/') || startsWith(github.head_ref, 'phase-6/')))
+       startsWith(github.head_ref, 'phase-4/') || startsWith(github.head_ref, 'phase-5/') || startsWith(github.head_ref, 'phase-6/') || startsWith(github.head_ref, 'phase-7/') || startsWith(github.head_ref, 'phase-8/')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
