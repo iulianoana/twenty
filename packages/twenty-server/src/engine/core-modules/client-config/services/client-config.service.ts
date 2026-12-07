@@ -275,28 +275,11 @@ export class ClientConfigService {
         this.twentyConfigService.get('IS_FEATURE_FLAG_MANAGEMENT_ENABLED'),
       publicFeatureFlags: PUBLIC_FEATURE_FLAGS,
       isCookieSessionEnabled: true,
-      isMicrosoftMessagingEnabled: this.twentyConfigService.get(
-        'MESSAGING_PROVIDER_MICROSOFT_ENABLED',
-      ),
-      isMicrosoftCalendarEnabled: this.twentyConfigService.get(
-        'CALENDAR_PROVIDER_MICROSOFT_ENABLED',
-      ),
-      isGoogleMessagingEnabled: this.twentyConfigService.get(
-        'MESSAGING_PROVIDER_GMAIL_ENABLED',
-      ),
-      isGoogleCalendarEnabled: this.twentyConfigService.get(
-        'CALENDAR_PROVIDER_GOOGLE_ENABLED',
-      ),
+      ...this.getConnectedAccountProviderSwitches(),
       isConfigVariablesInDbEnabled: this.twentyConfigService.get(
         'IS_CONFIG_VARIABLES_IN_DB_ENABLED',
       ),
-      isImapSmtpCaldavEnabled: this.twentyConfigService.get(
-        'IS_IMAP_SMTP_CALDAV_ENABLED',
-      ),
       isEmailingDomainInDemoMode,
-      allowRequestsToTwentyIcons: this.twentyConfigService.get(
-        'ALLOW_REQUESTS_TO_TWENTY_ICONS',
-      ),
       calendarBookingPageId: isNonEmptyString(calendarBookingPageId)
         ? calendarBookingPageId
         : undefined,
@@ -327,5 +310,29 @@ export class ClientConfigService {
     }
 
     return clientConfig;
+  }
+
+  // Which account providers the Accounts settings may offer, in one place
+  private getConnectedAccountProviderSwitches() {
+    return {
+      isMicrosoftMessagingEnabled: this.twentyConfigService.get(
+        'MESSAGING_PROVIDER_MICROSOFT_ENABLED',
+      ),
+      isMicrosoftCalendarEnabled: this.twentyConfigService.get(
+        'CALENDAR_PROVIDER_MICROSOFT_ENABLED',
+      ),
+      isGoogleMessagingEnabled: this.twentyConfigService.get(
+        'MESSAGING_PROVIDER_GMAIL_ENABLED',
+      ),
+      allowRequestsToTwentyIcons: this.twentyConfigService.get(
+        'MESSAGING_PROVIDER_GMAIL_ENABLED',
+      ),
+      isGoogleCalendarEnabled: this.twentyConfigService.get(
+        'CALENDAR_PROVIDER_GOOGLE_ENABLED',
+      ),
+      isImapSmtpCaldavEnabled: this.twentyConfigService.get(
+        'IS_IMAP_SMTP_CALDAV_ENABLED',
+      ),
+    };
   }
 }
