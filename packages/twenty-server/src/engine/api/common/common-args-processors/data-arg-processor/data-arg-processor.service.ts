@@ -33,6 +33,7 @@ import { validateBooleanFieldOrThrow } from 'src/engine/api/common/common-args-p
 import { validateCurrencyFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util';
 import { validateDateFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-date-field-or-throw.util';
 import { validateDateTimeFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-date-time-field-or-throw.util';
+import { validateDateTimeNotInPastOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-date-time-not-in-past-or-throw.util';
 import { validateEmailsFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-field-or-throw.util';
 import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { validateFullNameFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-full-name-field-or-throw.util';
@@ -195,7 +196,10 @@ export class DataArgProcessorService {
         return transformTextField(validatedValue);
       }
       case FieldMetadataType.DATE_TIME:
-        return validateDateTimeFieldOrThrow(value, key);
+        return validateDateTimeNotInPastOrThrow(
+          validateDateTimeFieldOrThrow(value, key),
+          key,
+        );
       case FieldMetadataType.DATE:
         return validateDateFieldOrThrow(value, key);
       case FieldMetadataType.BOOLEAN:
