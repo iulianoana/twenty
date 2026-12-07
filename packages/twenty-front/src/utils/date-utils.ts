@@ -91,6 +91,9 @@ export const beautifyExactDate = (dateToBeautify: Date | string | number) => {
   return formatDate(dateToBeautify, doNotTranslate('MMM d, yyyy'));
 };
 
+// Activity within the last minute reads as "now"
+const JUST_NOW_THRESHOLD_IN_SECONDS = 60 * 60;
+
 export const beautifyPastDateRelativeToNow = (
   pastDate: Date | string | number,
   locale?: Locale,
@@ -102,7 +105,7 @@ export const beautifyPastDateRelativeToNow = (
       (now.getTime() - parsedDate.getTime()) / 1000,
     );
 
-    if (diffInSeconds < 30) {
+    if (diffInSeconds < JUST_NOW_THRESHOLD_IN_SECONDS) {
       return t`now`;
     }
 
