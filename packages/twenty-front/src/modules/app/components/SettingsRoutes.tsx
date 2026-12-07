@@ -1012,23 +1012,16 @@ const createSettingsRouteElements = ({
     >
       <Route path={SettingsPath.Layout} element={<SettingsLayout />} />
     </Route>
+    {/* Everyone can see the team; inviting and managing members stays with the permission */}
     <Route
-      element={
-        <SettingsProtectedRouteWrapper
-          settingsPermission={PermissionFlagType.WORKSPACE_MEMBERS}
-        />
-      }
-    >
-      <Route
-        path={SettingsPath.WorkspaceMembersPage}
-        element={<SettingsWorkspaceMembers />}
-        handle={MEMBERS_LIST_SETTINGS_ROUTE_HANDLE}
-      />
-      <Route
-        path={SettingsPath.WorkspaceMemberPage}
-        element={<SettingsWorkspaceMember />}
-      />
-    </Route>
+      path={SettingsPath.WorkspaceMembersPage}
+      element={<SettingsWorkspaceMembers />}
+      handle={MEMBERS_LIST_SETTINGS_ROUTE_HANDLE}
+    />
+    <Route
+      path={SettingsPath.WorkspaceMemberPage}
+      element={<SettingsWorkspaceMember />}
+    />
     <Route
       element={
         <SettingsProtectedRouteWrapper
