@@ -123,6 +123,8 @@ export const SettingsTextInput = ({
       fullWidth
       // oxlint-disable-next-line react/jsx-props-no-spreading
       {...props}
+      // Settings values are saved without surrounding spaces
+      onChange={(value) => props.onChange?.(value.trim())}
       dataTestId={dataTestId}
       onFocus={handleFocus}
       onBlur={handleBlur}
