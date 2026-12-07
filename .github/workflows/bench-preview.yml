@@ -2,7 +2,7 @@ name: bench-preview
 
 on:
   push:
-    branches: ["baseline/**", "phase-1/**", "phase-2/**", "phase-3/**", "phase-4/**", "phase-5/**", "phase-6/**", "phase-7/**", "phase-8/**"]
+    branches: ["baseline/**", "phase-1/**", "phase-2/**", "phase-3/**", "phase-4/**", "phase-5/**", "phase-6/**", "phase-7/**", "phase-8/**", "se/**"]
   workflow_dispatch:
     inputs:
       pr_branch:

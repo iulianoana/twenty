@@ -8,7 +8,7 @@ source "$REPO_ROOT/bench/ci/lib.sh"
 
 fleet_slug() {
   local branch=$1 slug
-  [[ $branch == baseline/* || $branch == phase-1/* || $branch == phase-2/* || $branch == phase-3/* || $branch == phase-4/* || $branch == phase-5/* || $branch == phase-6/* || $branch == phase-7/* || $branch == phase-8/* ]] || die "not a fleet branch: $branch"
+  [[ $branch == baseline/* || $branch == phase-1/* || $branch == phase-2/* || $branch == phase-3/* || $branch == phase-4/* || $branch == phase-5/* || $branch == phase-6/* || $branch == phase-7/* || $branch == phase-8/* || $branch == se/* ]] || die "not a fleet branch: $branch"
   slug=$(slug_for_branch "$branch")
   [[ $slug =~ ^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$ ]] || die "branch '$branch' does not give a valid DNS label"
   echo "$slug"
