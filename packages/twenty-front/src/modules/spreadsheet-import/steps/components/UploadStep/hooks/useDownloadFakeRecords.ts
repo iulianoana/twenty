@@ -141,7 +141,10 @@ export const useDownloadFakeRecords = () => {
     const { headerRow, bodyRows } = buildTableWithFakeRecords();
     const csvContent = formatToCsvContent([headerRow, ...bodyRows]);
     const blob = new Blob(csvContent, { type: 'text/csv' });
-    saveAs(blob, `${objectMetadataItem.labelPlural.toLowerCase()}-sample.csv`);
+    saveAs(
+      blob,
+      `${objectMetadataItem.labelPlural.toLowerCase().replaceAll(' ', '-')}-sample.csv`,
+    );
   };
 
   return { downloadSample };

@@ -46,361 +46,136 @@ export type SettingsCompositeFieldTypeConfig<T> = SettingsFieldTypeConfig<T> & {
   exampleValues: [T, T, T];
 };
 
+type CompositeSubFieldFlags = Pick<
+  CompositeSubFieldConfig<unknown>,
+  'isImportable' | 'isFilterable' | 'isIncludedInUniqueConstraint'
+>;
+
+// One sub-field of a composite type: its name and label come from the shared constants
+const compositeSubField = (
+  fieldType: CompositeFieldType,
+  subFieldName: string,
+  flags: CompositeSubFieldFlags,
+): CompositeSubFieldConfig<Record<string, unknown>> => ({
+  subFieldName: (
+    COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[fieldType] as Record<string, string>
+  )[subFieldName],
+  subFieldLabel: (
+    COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[fieldType] as Record<
+      string,
+      MessageDescriptor
+    >
+  )[subFieldName],
+  ...flags,
+});
+
 type SettingsCompositeFieldTypeConfigArray = Record<
   CompositeFieldType,
   SettingsCompositeFieldTypeConfig<any>
 >;
 
 export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
-  [FieldMetadataType.CURRENCY]: {
-    label: msg({ message: `Currency`, context: 'Field type' }),
-    Icon: IllustrationIconCurrency,
-    subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.CURRENCY]
-            .amountMicros,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.CURRENCY]
-            .amountMicros,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.CURRENCY]
-            .currencyCode,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.CURRENCY]
-            .currencyCode,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-    ],
-    exampleValues: doNotTranslate([
-      {
-        amountMicros: 2000000000,
-        currencyCode: CurrencyCode.USD,
-      },
-      {
-        amountMicros: 3000000000,
-        currencyCode: CurrencyCode.GBP,
-      },
-      {
-        amountMicros: 100000000,
-        currencyCode: CurrencyCode.AED,
-      },
-    ]),
+  [FieldMetadataType.ACTOR]: {
+    label: msg({ message: `Actor`, context: 'Field type' }),
+    Icon: IllustrationIconSetting,
     category: 'Basic',
-  } as const satisfies SettingsCompositeFieldTypeConfig<FieldCurrencyValue>,
-  [FieldMetadataType.EMAILS]: {
-    label: msg({ message: `Emails`, context: 'Field type' }),
-    Icon: IllustrationIconMail,
     subFields: [
       {
         subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.EMAILS]
-            .primaryEmail,
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ACTOR].source,
         subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
-            .primaryEmail,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: true,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.EMAILS]
-            .additionalEmails,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
-            .additionalEmails,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-    ],
-    exampleValues: doNotTranslate([
-      {
-        primaryEmail: 'tim@twenty.com',
-        additionalEmails: [
-          'tim@twenty.com',
-          'timapple@twenty.com',
-          'johnappletim@twenty.com',
-        ],
-      },
-      {
-        primaryEmail: 'jane@twenty.com',
-        additionalEmails: ['jane@twenty.com', 'jane.doe@twenty.com'],
-      },
-      {
-        primaryEmail: 'john@twenty.com',
-        additionalEmails: ['john.doe@twenty.com'],
-      },
-    ]),
-    category: 'Basic',
-  } as const satisfies SettingsCompositeFieldTypeConfig<FieldEmailsValue>,
-  [FieldMetadataType.LINKS]: {
-    label: msg({ message: `Links`, context: 'Field type' }),
-    Icon: IllustrationIconLink,
-    subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.LINKS]
-            .primaryLinkUrl,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.LINKS]
-            .primaryLinkUrl,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: true,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.LINKS]
-            .primaryLinkLabel,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.LINKS]
-            .primaryLinkLabel,
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ACTOR]
+            .source,
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
       },
       {
         subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.LINKS]
-            .secondaryLinks,
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ACTOR].name,
         subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.LINKS]
-            .secondaryLinks,
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ACTOR]
+            .name,
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
       },
-    ],
-    exampleValues: doNotTranslate([
-      {
-        primaryLinkUrl: 'twenty.com',
-        primaryLinkLabel: '',
-        secondaryLinks: [{ url: 'twenty.com', label: 'Twenty' }],
-      },
-      {
-        primaryLinkUrl: 'github.com/twentyhq/twenty',
-        primaryLinkLabel: 'Twenty Repo',
-        secondaryLinks: [{ url: 'twenty.com', label: '' }],
-      },
-      {
-        primaryLinkUrl: 'react.dev',
-        primaryLinkLabel: '',
-        secondaryLinks: [],
-      },
-    ]),
-    category: 'Basic',
-  } as const satisfies SettingsCompositeFieldTypeConfig<FieldLinksValue>,
-  [FieldMetadataType.PHONES]: {
-    label: msg({ message: `Phones`, context: 'Field type' }),
-    Icon: IllustrationIconPhone,
-    subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.PHONES]
-            .primaryPhoneCallingCode,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
-            .primaryPhoneCallingCode,
+      compositeSubField(FieldMetadataType.ACTOR, 'workspaceMemberId', {
         isImportable: true,
         isFilterable: true,
-        isIncludedInUniqueConstraint: true,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.PHONES]
-            .primaryPhoneCountryCode,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
-            .primaryPhoneCountryCode,
+        isIncludedInUniqueConstraint: false,
+      }),
+      compositeSubField(FieldMetadataType.ACTOR, 'context', {
         isImportable: true,
         isFilterable: false,
-        isIncludedInUniqueConstraint: true,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.PHONES]
-            .primaryPhoneNumber,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
-            .primaryPhoneNumber,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: true,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.PHONES]
-            .additionalPhones,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
-            .additionalPhones,
-        isImportable: true,
-        isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
+      }),
     ],
     exampleValues: doNotTranslate([
       {
-        primaryPhoneCallingCode: '+33',
-        primaryPhoneCountryCode: 'FR',
-        primaryPhoneNumber: '789012345',
-        additionalPhones: [
-          { number: '617272323', callingCode: '+33', countryCode: 'FR' },
-        ],
+        source: 'IMPORT',
+        name: 'name',
+        workspaceMemberId: 'id',
+        context: { provider: ConnectedAccountProvider.GOOGLE },
       },
       {
-        primaryPhoneCallingCode: '+1',
-        primaryPhoneCountryCode: 'US',
-        primaryPhoneNumber: '612345789',
-        additionalPhones: [
-          { number: '123456789', callingCode: '+1', countryCode: 'US' },
-          { number: '617272323', callingCode: '+1', countryCode: 'US' },
-        ],
+        source: 'MANUAL',
+        name: 'name',
+        workspaceMemberId: 'id',
+        context: { provider: ConnectedAccountProvider.MICROSOFT },
       },
       {
-        primaryPhoneCallingCode: '+33',
-        primaryPhoneCountryCode: 'FR',
-        primaryPhoneNumber: '123456789',
-        additionalPhones: [],
+        source: 'WEBHOOK',
+        name: 'name',
+        workspaceMemberId: 'id',
+        context: {},
       },
     ]),
-    category: 'Basic',
-  } as const satisfies SettingsCompositeFieldTypeConfig<FieldPhonesValue>,
-  [FieldMetadataType.FULL_NAME]: {
-    label: msg({ message: `Full Name`, context: 'Field type' }),
-    Icon: IllustrationIconUser,
-    subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.FULL_NAME]
-            .firstName,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.FULL_NAME]
-            .firstName,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.FULL_NAME]
-            .lastName,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.FULL_NAME]
-            .lastName,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-    ],
-    exampleValues: doNotTranslate([
-      { firstName: 'John', lastName: 'Doe' },
-      { firstName: 'Jane', lastName: 'Doe' },
-      { firstName: 'John', lastName: 'Smith' },
-    ]),
-    category: 'Basic',
-  } as const satisfies SettingsCompositeFieldTypeConfig<FieldFullNameValue>,
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldActorValue>,
   [FieldMetadataType.ADDRESS]: {
     label: msg({ message: `Address`, context: 'Field type' }),
     Icon: IllustrationIconMap,
     subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressStreet1,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressStreet1,
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressStreet1', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressStreet2,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressStreet2,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressStreet2', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressCity,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressCity,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressCity', {
+        isImportable: true,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressState', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressState,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressState,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressCountry', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressCountry,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressCountry,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressPostcode', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressPostcode,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressPostcode,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressLat,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressLat,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressLat', {
         isImportable: false,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ADDRESS]
-            .addressLng,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ADDRESS]
-            .addressLng,
+      }),
+      compositeSubField(FieldMetadataType.ADDRESS, 'addressLng', {
         isImportable: false,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
-      },
+      }),
     ],
     exampleValues: doNotTranslate([
       {
@@ -436,113 +211,205 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
     ]),
     category: 'Basic',
   } as const satisfies SettingsCompositeFieldTypeConfig<FieldAddressValue>,
-  [FieldMetadataType.ACTOR]: {
-    label: msg({ message: `Actor`, context: 'Field type' }),
-    Icon: IllustrationIconSetting,
-    category: 'Basic',
+  [FieldMetadataType.CURRENCY]: {
+    label: msg({ message: `Currency`, context: 'Field type' }),
+    Icon: IllustrationIconCurrency,
     subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ACTOR].source,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ACTOR]
-            .source,
+      compositeSubField(FieldMetadataType.CURRENCY, 'amountMicros', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ACTOR].name,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ACTOR]
-            .name,
+      }),
+      compositeSubField(FieldMetadataType.CURRENCY, 'currencyCode', {
         isImportable: true,
         isFilterable: true,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ACTOR]
-            .workspaceMemberId,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ACTOR]
-            .workspaceMemberId,
-        isImportable: true,
-        isFilterable: true,
-        isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ACTOR]
-            .context,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ACTOR]
-            .context,
-        isImportable: true,
-        isFilterable: false,
-        isIncludedInUniqueConstraint: false,
-      },
+      }),
     ],
     exampleValues: doNotTranslate([
       {
-        source: 'IMPORT',
-        name: 'name',
-        workspaceMemberId: 'id',
-        context: { provider: ConnectedAccountProvider.GOOGLE },
+        amountMicros: 2000000000,
+        currencyCode: CurrencyCode.USD,
       },
       {
-        source: 'MANUAL',
-        name: 'name',
-        workspaceMemberId: 'id',
-        context: { provider: ConnectedAccountProvider.MICROSOFT },
+        amountMicros: 3000000000,
+        currencyCode: CurrencyCode.GBP,
       },
       {
-        source: 'WEBHOOK',
-        name: 'name',
-        workspaceMemberId: 'id',
-        context: {},
+        amountMicros: 100000000,
+        currencyCode: CurrencyCode.AED,
       },
     ]),
-  } as const satisfies SettingsCompositeFieldTypeConfig<FieldActorValue>,
+    category: 'Basic',
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldCurrencyValue>,
+  [FieldMetadataType.EMAILS]: {
+    label: msg({ message: `Emails`, context: 'Field type' }),
+    Icon: IllustrationIconMail,
+    subFields: [
+      compositeSubField(FieldMetadataType.EMAILS, 'primaryEmail', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: true,
+      }),
+      compositeSubField(FieldMetadataType.EMAILS, 'additionalEmails', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      }),
+    ],
+    exampleValues: doNotTranslate([
+      {
+        primaryEmail: 'tim@twenty.com',
+        additionalEmails: [
+          'tim@twenty.com',
+          'timapple@twenty.com',
+          'johnappletim@twenty.com',
+        ],
+      },
+      {
+        primaryEmail: 'jane@twenty.com',
+        additionalEmails: ['jane@twenty.com', 'jane.doe@twenty.com'],
+      },
+      {
+        primaryEmail: 'john@twenty.com',
+        additionalEmails: ['john.doe@twenty.com'],
+      },
+    ]),
+    category: 'Basic',
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldEmailsValue>,
+  [FieldMetadataType.FULL_NAME]: {
+    label: msg({ message: `Full Name`, context: 'Field type' }),
+    Icon: IllustrationIconUser,
+    subFields: [
+      compositeSubField(FieldMetadataType.FULL_NAME, 'firstName', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      }),
+      compositeSubField(FieldMetadataType.FULL_NAME, 'lastName', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      }),
+    ],
+    exampleValues: doNotTranslate([
+      { firstName: 'John', lastName: 'Doe' },
+      { firstName: 'Jane', lastName: 'Doe' },
+      { firstName: 'John', lastName: 'Smith' },
+    ]),
+    category: 'Basic',
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldFullNameValue>,
+  [FieldMetadataType.LINKS]: {
+    label: msg({ message: `Links`, context: 'Field type' }),
+    Icon: IllustrationIconLink,
+    subFields: [
+      compositeSubField(FieldMetadataType.LINKS, 'primaryLinkUrl', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: true,
+      }),
+      compositeSubField(FieldMetadataType.LINKS, 'primaryLinkLabel', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      }),
+      compositeSubField(FieldMetadataType.LINKS, 'secondaryLinks', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      }),
+    ],
+    exampleValues: doNotTranslate([
+      {
+        primaryLinkUrl: 'twenty.com',
+        primaryLinkLabel: '',
+        secondaryLinks: [{ url: 'twenty.com', label: 'Twenty' }],
+      },
+      {
+        primaryLinkUrl: 'github.com/twentyhq/twenty',
+        primaryLinkLabel: 'Twenty Repo',
+        secondaryLinks: [{ url: 'twenty.com', label: '' }],
+      },
+      {
+        primaryLinkUrl: 'react.dev',
+        primaryLinkLabel: '',
+        secondaryLinks: [],
+      },
+    ]),
+    category: 'Basic',
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldLinksValue>,
+  [FieldMetadataType.PHONES]: {
+    label: msg({ message: `Phones`, context: 'Field type' }),
+    Icon: IllustrationIconPhone,
+    subFields: [
+      compositeSubField(FieldMetadataType.PHONES, 'primaryPhoneCallingCode', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: true,
+      }),
+      compositeSubField(FieldMetadataType.PHONES, 'primaryPhoneCountryCode', {
+        isImportable: true,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: true,
+      }),
+      compositeSubField(FieldMetadataType.PHONES, 'primaryPhoneNumber', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: true,
+      }),
+      compositeSubField(FieldMetadataType.PHONES, 'additionalPhones', {
+        isImportable: true,
+        isFilterable: true,
+        isIncludedInUniqueConstraint: false,
+      }),
+    ],
+    exampleValues: doNotTranslate([
+      {
+        primaryPhoneCallingCode: '+33',
+        primaryPhoneCountryCode: 'FR',
+        primaryPhoneNumber: '789012345',
+        additionalPhones: [
+          { number: '617272323', callingCode: '+33', countryCode: 'FR' },
+        ],
+      },
+      {
+        primaryPhoneCallingCode: '+1',
+        primaryPhoneCountryCode: 'US',
+        primaryPhoneNumber: '612345789',
+        additionalPhones: [
+          { number: '123456789', callingCode: '+1', countryCode: 'US' },
+          { number: '617272323', callingCode: '+1', countryCode: 'US' },
+        ],
+      },
+      {
+        primaryPhoneCallingCode: '+33',
+        primaryPhoneCountryCode: 'FR',
+        primaryPhoneNumber: '123456789',
+        additionalPhones: [],
+      },
+    ]),
+    category: 'Basic',
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldPhonesValue>,
   [FieldMetadataType.RICH_TEXT]: {
     label: msg({ message: `Rich Text`, context: 'Field type' }),
     Icon: IllustrationIconText,
     category: 'Basic',
     subFields: [
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.RICH_TEXT]
-            .blocknote,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.RICH_TEXT]
-            .blocknote,
+      compositeSubField(FieldMetadataType.RICH_TEXT, 'blocknote', {
         isImportable: false,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.RICH_TEXT]
-            .tiptap,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.RICH_TEXT]
-            .tiptap,
+      }),
+      compositeSubField(FieldMetadataType.RICH_TEXT, 'tiptap', {
         isImportable: false,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
-      },
-      {
-        subFieldName:
-          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.RICH_TEXT]
-            .markdown,
-        subFieldLabel:
-          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.RICH_TEXT]
-            .markdown,
+      }),
+      compositeSubField(FieldMetadataType.RICH_TEXT, 'markdown', {
         isImportable: true,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
-      },
+      }),
     ],
     exampleValues: doNotTranslate([
       {
