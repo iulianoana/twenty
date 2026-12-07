@@ -1,0 +1,1 @@
+export const SETTINGS_TEXT_INPUT_MAX_LENGTH = 30;

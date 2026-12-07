@@ -2,6 +2,7 @@ import { type FocusEventHandler, useEffect, useRef, useState } from 'react';
 import { Key } from 'ts-key-enum';
 
 import { TextInput } from '@/ui/input/components/TextInput';
+import { SETTINGS_TEXT_INPUT_MAX_LENGTH } from '@/ui/input/constants/SettingsTextInputMaxLength';
 import { type TextInputComponentProps } from '@/ui/input/types/TextInputComponentProps';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
@@ -16,6 +17,7 @@ export type SettingsTextInputProps = TextInputComponentProps & {
   dataTestId?: string;
   autoFocusOnMount?: boolean;
   autoSelectOnMount?: boolean;
+  showCharacterCount?: boolean;
 };
 
 export const SettingsTextInput = ({
@@ -27,6 +29,9 @@ export const SettingsTextInput = ({
   autoFocusOnMount,
   autoSelectOnMount,
   dataTestId,
+  showCharacterCount = false,
+  maxLength = SETTINGS_TEXT_INPUT_MAX_LENGTH,
+  hint,
   ...props
 }: SettingsTextInputProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -123,6 +128,12 @@ export const SettingsTextInput = ({
       fullWidth
       // oxlint-disable-next-line react/jsx-props-no-spreading
       {...props}
+      maxLength={maxLength}
+      hint={
+        showCharacterCount
+          ? `${String(props.value ?? '').length}/${maxLength}`
+          : hint
+      }
       dataTestId={dataTestId}
       onFocus={handleFocus}
       onBlur={handleBlur}

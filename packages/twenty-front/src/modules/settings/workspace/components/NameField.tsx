@@ -97,6 +97,7 @@ export const NameField = ({
         value={displayName}
         onChange={setDisplayName}
         placeholder={t`Apple`}
+        showCharacterCount
         fullWidth
       />
     </StyledComboInputContainer>
