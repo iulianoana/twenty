@@ -66,12 +66,13 @@ export const MemberInfosTab = ({
             firstName={firstName}
             lastName={lastName}
             onChange={(field, value) => {
+              // Names are saved without surrounding spaces
               if (field === 'firstName') {
                 setFirstName(value);
-                onNameChange(value, lastName);
+                onNameChange(value.trim(), lastName.trim());
               } else {
                 setLastName(value);
-                onNameChange(firstName, value);
+                onNameChange(firstName.trim(), value.trim());
               }
             }}
           />
