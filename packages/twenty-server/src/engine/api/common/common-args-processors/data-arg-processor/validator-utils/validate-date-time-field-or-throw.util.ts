@@ -26,12 +26,8 @@ const throwInvalidDateTimeFieldException = (
   );
 };
 
-export const validateDateTimeFieldOrThrow = (
-  value: unknown,
-  fieldName: string,
-): unknown => {
-  if (isNull(value)) return null;
-
+// The stored form of a date-time input, or null when the input isn't one
+const toInstantStringOrNull = (value: unknown): string | null => {
   if (isDate(value) && isValid(value)) {
     return Temporal.Instant.fromEpochMilliseconds(value.getTime()).toString();
   }
@@ -40,9 +36,24 @@ export const validateDateTimeFieldOrThrow = (
     try {
       return parseToInstantOrThrow(value).toString();
     } catch {
-      throwInvalidDateTimeFieldException(value, fieldName);
+      return null;
     }
   }
 
-  throwInvalidDateTimeFieldException(value, fieldName);
+  return null;
+};
+
+export const validateDateTimeFieldOrThrow = (
+  value: unknown,
+  fieldName: string,
+): unknown => {
+  if (isNull(value)) return null;
+
+  const instant = toInstantStringOrNull(value);
+
+  if (instant === null) {
+    return throwInvalidDateTimeFieldException(value, fieldName);
+  }
+
+  return instant;
 };
