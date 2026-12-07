@@ -4,6 +4,7 @@ import { type FieldPhonesValue } from '@/object-record/record-field/ui/types/Fie
 import { OverflowingList } from 'twenty-ui/components/layout';
 import { styled } from '@linaria/react';
 import { parsePhoneNumber } from 'libphonenumber-js';
+import { formatPhoneNumberForDisplay } from '@/ui/field/utils/phoneNumberExamples';
 import React, { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { RoundedLink } from '@/ui/navigation/link/components/RoundedLink/RoundedLink';
@@ -64,7 +65,9 @@ export const PhonesDisplay = ({
             href={URI || ''}
             dir="ltr"
             label={
-              parsedPhone ? parsedPhone.formatInternational() : invalidPhone
+              parsedPhone
+                ? formatPhoneNumberForDisplay(parsedPhone)
+                : invalidPhone
             }
             onClick={(event) =>
               onPhoneNumberClick?.(callingCode + number, event)
@@ -85,7 +88,9 @@ export const PhonesDisplay = ({
             href={URI || ''}
             dir="ltr"
             label={
-              parsedPhone ? parsedPhone.formatInternational() : invalidPhone
+              parsedPhone
+                ? formatPhoneNumberForDisplay(parsedPhone)
+                : invalidPhone
             }
             onClick={(event) =>
               onPhoneNumberClick?.(callingCode + number, event)

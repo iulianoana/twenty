@@ -1,3 +1,4 @@
+import { getPhoneNumberPlaceholder } from '@/ui/field/utils/phoneNumberExamples';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { usePhonesField } from '@/object-record/record-field/ui/meta-types/hooks/usePhonesField';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
@@ -245,7 +246,7 @@ export const PhonesFieldInput = () => {
         hasBorder={isNonEmptyArray(phones) && inputSpacing === 'default'}
         hasError={hasError}
         spacing={inputSpacing}
-        placeholder={t`Phone`}
+        placeholder={getPhoneNumberPlaceholder(defaultCountry) ?? t`Phone`}
         value={inputValue}
         onChange={handleInputChange}
         onEnter={handleInputEnter}
