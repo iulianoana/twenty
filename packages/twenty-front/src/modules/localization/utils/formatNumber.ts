@@ -20,9 +20,10 @@ export type FormatNumberOptions = {
   format?: NumberFormat;
 };
 
+// Large numbers read as 1.2k / 3.4M unless a caller asks for the full value.
 const defaultOptions: Required<FormatNumberOptions> = {
   decimals: DEFAULT_DECIMAL_VALUE,
-  abbreviate: false,
+  abbreviate: true,
   locale: FORMAT_LOCALE_MAP[NumberFormat.COMMAS_AND_DOT],
   format: NumberFormat.COMMAS_AND_DOT,
 };
