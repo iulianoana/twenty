@@ -10,6 +10,7 @@ import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { Dialog } from 'twenty-ui/primitives/surfaces';
+import { normalizeConfirmationText } from '@/ui/layout/dialog/utils/normalizeConfirmationText';
 
 const defaultConfirmButtonText = msg`Confirm`;
 
@@ -37,8 +38,8 @@ export const ConfirmationDialog = ({
 
   const isValidValue =
     !isConfirmButtonDisabled &&
-    (!isNonEmptyString(confirmationValue) ||
-      inputConfirmationValue === confirmationValue);
+    normalizeConfirmationText(inputConfirmationValue) ===
+      normalizeConfirmationText(confirmationValue);
 
   const { closeDialog } = useDialog();
 
