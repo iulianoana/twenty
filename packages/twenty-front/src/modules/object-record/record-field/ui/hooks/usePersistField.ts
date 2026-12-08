@@ -54,6 +54,7 @@ import { isFieldRichTextValue } from '@/object-record/record-field/ui/types/guar
 import { isFieldText } from '@/object-record/record-field/ui/types/guards/isFieldText';
 import { isFieldTextValue } from '@/object-record/record-field/ui/types/guards/isFieldTextValue';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
+import { normalizeFieldValueForComparison } from '@/object-record/record-field/ui/utils/normalizeFieldValueForComparison';
 import { getForeignKeyNameFromRelationFieldName } from '@/object-record/utils/getForeignKeyNameFromRelationFieldName';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -266,7 +267,12 @@ export const usePersistField = ({
           return;
         }
 
-        if (isDeeplyEqual(valueToPersist, currentValue)) {
+        if (
+          isDeeplyEqual(
+            normalizeFieldValueForComparison(valueToPersist),
+            normalizeFieldValueForComparison(currentValue),
+          )
+        ) {
           return;
         }
 
