@@ -2,6 +2,8 @@ import { styled } from '@linaria/react';
 import { t } from '@lingui/core/macro';
 
 import { useActivityFieldComponentInstanceId } from '@/activities/hooks/useActivityFieldComponentInstanceId';
+import { NoteReadingStats } from '@/activities/notes/components/NoteReadingStats';
+import { useNoteReadingStats } from '@/activities/notes/hooks/useNoteReadingStats';
 import { type Note } from '@/activities/types/Note';
 import { useObjectMorphJunctionConfigOrThrow } from '@/object-record/record-field/ui/hooks/useObjectMorphJunctionConfigOrThrow';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
@@ -77,6 +79,7 @@ export const NoteTile = ({
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
 
   const body = getRichTextFieldTextLines(note?.bodyV2).join('\n');
+  const { wordCount, readingMinutes } = useNoteReadingStats(note);
 
   const junctionFieldName = useObjectMorphJunctionConfigOrThrow({
     objectNameSingular: CoreObjectNameSingular.Note,
@@ -101,6 +104,10 @@ export const NoteTile = ({
         }
       >
         <StyledNoteTitle>{note.title ?? t`Task Title`}</StyledNoteTitle>
+        <NoteReadingStats
+          wordCount={wordCount}
+          readingMinutes={readingMinutes}
+        />
         <StyledCardContent>{body}</StyledCardContent>
       </StyledCardDetailsContainer>
       <StyledFooter>
