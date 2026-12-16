@@ -45,7 +45,7 @@ export const NotesCardContent = ({
         <EmptyState.Content>
           <EmptyState.Title>{t`No notes`}</EmptyState.Title>
           <EmptyState.Description>
-            {t`There are no associated notes with this record.`}
+            {t`Notes you add here stay with this record and its team.`}
           </EmptyState.Description>
         </EmptyState.Content>
         {isDefined(onCreateNote) && (
