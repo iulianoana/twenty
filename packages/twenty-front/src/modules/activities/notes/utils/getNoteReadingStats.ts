@@ -6,7 +6,7 @@ export type NoteReadingStats = {
 };
 
 // A word is a run of non-space characters with at least one letter or digit,
-// so stray punctuation, bullets and emoji-only tokens don't count.
+// so stray punctuation, bullets and emoji-only tokens don't count as words.
 const WORD_PATTERN = /[\p{L}\p{N}]/u;
 
 export const getNoteReadingStats = (text: string): NoteReadingStats => {
