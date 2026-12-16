@@ -16,7 +16,8 @@ const StyledReadingStats = styled.div`
 export const NoteReadingStats = ({
   wordCount,
   readingMinutes,
-}: NoteReadingStatsValue) => {
+  characterCount,
+}: NoteReadingStatsValue & { characterCount: number }) => {
   if (wordCount === 0) {
     return null;
   }
@@ -27,7 +28,7 @@ export const NoteReadingStats = ({
       : t`${wordCount} words · ${readingMinutes} min read`;
 
   return (
-    <StyledReadingStats aria-label={label}>
+    <StyledReadingStats aria-label={label} title={t`${characterCount} characters`}>
       <IconBook size={14} />
       {label}
     </StyledReadingStats>
