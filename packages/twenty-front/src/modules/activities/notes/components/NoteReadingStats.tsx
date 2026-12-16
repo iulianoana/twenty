@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { t } from '@lingui/core/macro';
 
 import { type NoteReadingStats as NoteReadingStatsValue } from '@/activities/notes/utils/getNoteReadingStats';
-import { IconBook } from 'twenty-ui/icon';
+import { IconClock } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledReadingStats = styled.div`
@@ -28,7 +28,7 @@ export const NoteReadingStats = ({
 
   return (
     <StyledReadingStats aria-label={label}>
-      <IconBook size={14} />
+      <IconClock size={14} />
       {label}
     </StyledReadingStats>
   );
